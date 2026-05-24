@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routine Habit Tracker</title>
+  <style>
+    :root {
+      --paper: #f5d4d8;
+      --ink: #30343a;
+      --line: #68706e;
+      --soft: #fff9f7;
+      --rose: #e883ad;
+      --mint: #63c2aa;
+      --sun: #f5c85e;
+      --shadow: 0 18px 60px rgba(45, 49, 54, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.46), transparent 24rem),
+        linear-gradient(135deg, #f8dfe2 0%, #eed2d8 45%, #dde8e0 100%);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .title h1 {
+      margin: 0 0 6px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .title p {
+      margin: 0;
+      color: #59605f;
+      font-size: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      min-width: 154px;
+    }
+
+    .field.small {
+      min-width: 118px;
+    }
+
+    label {
+      color: #59605f;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    input {
+      height: 42px;
+      border: 2px solid rgba(48, 52, 58, 0.24);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 4px rgba(232, 131, 173, 0.18);
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: inline-grid;
+      place-items: center;
+      align-self: end;
+      border: 2px solid rgba(48, 52, 58, 0.22);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .icon-button:hover {
+      transform: translateY(-1px);
+      background: #fff;
+      border-color: rgba(48, 52, 58, 0.42);
+    }
+
+    .user-switcher {
+      width: min(100%, 620px);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(88px, 1fr));
+      gap: 8px;
+    }
+
+    .user-slot {
+      display: grid;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .user-slot span {
+      color: #59605f;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .user-slot input {
+      min-width: 0;
+      height: 42px;
+      border-color: rgba(48, 52, 58, 0.2);
+      background: rgba(255, 255, 255, 0.62);
+      font-weight: 900;
+    }
+
+    .user-slot.active input {
+      border-color: var(--rose);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(232, 131, 173, 0.2);
+    }
+
+    .tracker {
+      background: var(--paper);
+      border: 3px solid rgba(48, 52, 58, 0.08);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 4vw, 46px);
+    }
+
+    .tracker-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 5px double var(--line);
+      padding-bottom: 18px;
+    }
+
+    .challenge {
+      font-size: clamp(2.15rem, 5.8vw, 4.8rem);
+      line-height: 0.95;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .pill {
+      min-width: 116px;
+      border-radius: 999px;
+      background: var(--rose);
+      color: white;
+      padding: 10px 22px 11px;
+      text-align: center;
+      font-size: clamp(1rem, 2.4vw, 1.55rem);
+      font-weight: 950;
+    }
+
+    .goal-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+      min-height: 78px;
+      border-bottom: 3px solid var(--line);
+      margin-bottom: 30px;
+    }
+
+    .goal-label {
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      font-weight: 950;
+    }
+
+    .goal-input {
+      width: 100%;
+      border: 0;
+      border-left: 3px solid var(--line);
+      border-radius: 0;
+      background: transparent;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .date-range {
+      min-width: 0;
+      color: #59605f;
+      font-weight: 800;
+    }
+
+    .progress-wrap {
+      width: min(360px, 100%);
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-copy {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 900;
+    }
+
+    .bar {
+      height: 14px;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint), var(--sun), var(--rose));
+      transition: width 180ms ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+      gap: clamp(8px, 1.2vw, 14px);
+      align-items: center;
+    }
+
+    .day {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--line);
+      border-radius: 999px;
+      background: var(--soft);
+      color: #4d5351;
+      font-size: clamp(0.92rem, 2vw, 1.34rem);
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 120ms ease, background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .day:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(45, 49, 54, 0.14);
+    }
+
+    .day.done {
+      background: var(--mint);
+      color: white;
+    }
+
+    .day.today {
+      outline: 4px solid rgba(232, 131, 173, 0.36);
+      outline-offset: 2px;
+    }
+
+    .footer {
+      margin-top: 22px;
+    }
+
+    .legend {
+      color: #59605f;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .toolbar,
+      .tracker-head,
+      .meta {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .user-switcher {
+        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+      }
+
+      .pill {
+        justify-self: start;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .tracker {
+        box-shadow: none;
+        border: 0;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="toolbar" aria-label="Habit tracker settings">
+      <div class="title">
+        <h1>Routine Habit Tracker</h1>
+        <p>Set a start date and routine length to generate your tracker automatically.</p>
+      </div>
+      <div class="controls">
+        <div class="user-switcher" id="userSwitcher" aria-label="Users">
+          <label class="user-slot" data-user="user-1">
+            <span>User 1</span>
+            <input type="text" autocomplete="off" aria-label="User 1 name">
+          </label>
+          <label class="user-slot" data-user="user-2">
+            <span>User 2</span>
+            <input type="text" autocomplete="off" aria-label="User 2 name">
+          </label>
+          <label class="user-slot" data-user="user-3">
+            <span>User 3</span>
+            <input type="text" autocomplete="off" aria-label="User 3 name">
+          </label>
+          <label class="user-slot" data-user="user-4">
+            <span>User 4</span>
+            <input type="text" autocomplete="off" aria-label="User 4 name">
+          </label>
+          <label class="user-slot" data-user="user-5">
+            <span>User 5</span>
+            <input type="text" autocomplete="off" aria-label="User 5 name">
+          </label>
+        </div>
+        <div class="field">
+          <label for="startDate">Start Date</label>
+          <input id="startDate" type="date">
+        </div>
+        <div class="field small">
+          <label for="routineDays">Routine Days</label>
+          <input id="routineDays" type="number" min="1" max="366" step="1" inputmode="numeric">
+        </div>
+        <button class="icon-button" id="clearButton" type="button" title="Reset completed days" aria-label="Reset completed days">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2m-9 4 1 10h8l1-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="icon-button" type="button" title="Print or save as PDF" aria-label="Print or save as PDF" onclick="window.print()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="tracker" aria-label="Routine challenge">
+      <header class="tracker-head">
+        <div class="challenge" id="challengeTitle">142-Day Challenge</div>
+        <div class="pill">Routine</div>
+      </header>
+
+      <div class="goal-row">
+        <div class="goal-label">GOAL</div>
+        <input class="goal-input" id="goalInput" type="text" placeholder="Enter your goal" aria-label="Goal">
+      </div>
+
+      <div class="meta">
+        <div class="date-range" id="dateRange"></div>
+        <div class="progress-wrap" aria-label="Progress">
+          <div class="progress-copy">
+            <span id="progressText">0 / 142</span>
+            <span id="percentText">0%</span>
+          </div>
+          <div class="bar" aria-hidden="true"><div class="bar-fill" id="barFill"></div></div>
+        </div>
+      </div>
+
+      <div class="grid" id="dayGrid"></div>
+
+      <footer class="footer">
+        <div class="legend">Click a circle to mark the day complete. Your progress is saved automatically.</div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_DAYS = 142;
+    const MIN_DAYS = 1;
+    const MAX_DAYS = 366;
+    const STORAGE_PREFIX = "habit-tracker-user:";
+    const CURRENT_USER_KEY = "habit-tracker-current-user";
+    const USER_NAMES_KEY = "habit-tracker-user-names";
+    const STORAGE_KEY = "habit-tracker-custom";
+    const LEGACY_STORAGE_KEY = "habit-tracker-142";
+    const USER_SLOTS = ["user-1", "user-2", "user-3", "user-4", "user-5"];
+    const DEFAULT_USER_NAMES = ["User 1", "User 2", "User 3", "User 4", "User 5"];
+    const userSwitcher = document.querySelector("#userSwitcher");
+    const userSlots = [...document.querySelectorAll(".user-slot")];
+    const startDate = document.querySelector("#startDate");
+    const routineDays = document.querySelector("#routineDays");
+    const goalInput = document.querySelector("#goalInput");
+    const challengeTitle = document.querySelector("#challengeTitle");
+    const dayGrid = document.querySelector("#dayGrid");
+    const dateRange = document.querySelector("#dateRange");
+    const progressText = document.querySelector("#progressText");
+    const percentText = document.querySelector("#percentText");
+    const barFill = document.querySelector("#barFill");
+    const clearButton = document.querySelector("#clearButton");
+
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "short"
+    });
+
+    let userNames = loadUserNames();
+    let currentUser = loadCurrentUser();
+    let state = loadState(currentUser);
+
+    function normalizeSlot(value) {
+      return USER_SLOTS.includes(value) ? value : USER_SLOTS[0];
+    }
+
+    function loadCurrentUser() {
+      return normalizeSlot(localStorage.getItem(CURRENT_USER_KEY));
+    }
+
+    function loadUserNames() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(USER_NAMES_KEY) || "[]");
+        return USER_SLOTS.map((slot, index) => {
+          const name = typeof saved[index] === "string" ? saved[index].trim() : "";
+          return name || DEFAULT_USER_NAMES[index];
+        });
+      } catch {
+        return [...DEFAULT_USER_NAMES];
+      }
+    }
+
+    function saveUserNames() {
+      localStorage.setItem(USER_NAMES_KEY, JSON.stringify(userNames));
+    }
+
+    function userStorageKey(user) {
+      return `${STORAGE_PREFIX}${user}`;
+    }
+
+    function loadState(user) {
+      try {
+        const savedText = localStorage.getItem(userStorageKey(user))
+          || (user === USER_SLOTS[0] ? localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) : null)
+          || "{}";
+        const saved = JSON.parse(savedText);
+        const days = clampDays(saved.days || DEFAULT_DAYS);
+        return {
+          start: saved.start || toDateInputValue(new Date()),
+          days,
+          goal: saved.goal || "",
+          done: normalizeDone(saved.done, days)
+        };
+      } catch {
+        return {
+          start: toDateInputValue(new Date()),
+          days: DEFAULT_DAYS,
+          goal: "",
+          done: []
+        };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(CURRENT_USER_KEY, currentUser);
+      localStorage.setItem(userStorageKey(currentUser), JSON.stringify(state));
+    }
+
+    function switchUser(nextUser) {
+      currentUser = normalizeSlot(nextUser);
+      localStorage.setItem(CURRENT_USER_KEY, currentUser);
+      state = loadState(currentUser);
+      render();
+    }
+
+    function clampDays(value) {
+      const parsed = Number.parseInt(value, 10);
+      if (!Number.isFinite(parsed)) return DEFAULT_DAYS;
+      return Math.min(MAX_DAYS, Math.max(MIN_DAYS, parsed));
+    }
+
+    function normalizeDone(done, days) {
+      if (!Array.isArray(done)) return [];
+      return [...new Set(done.map(Number))]
+        .filter((day) => Number.isInteger(day) && day >= 1 && day <= days)
+        .sort((a, b) => a - b);
+    }
+
+    function toDateInputValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDate(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function getTodayIndex() {
+      const start = parseLocalDate(state.start);
+      const today = parseLocalDate(toDateInputValue(new Date()));
+      const diff = Math.round((today - start) / 86400000);
+      return diff >= 0 && diff < state.days ? diff + 1 : null;
+    }
+
+    function renderGrid() {
+      dayGrid.innerHTML = "";
+      const todayIndex = getTodayIndex();
+
+      for (let day = 1; day <= state.days; day += 1) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "day";
+        button.textContent = day;
+        button.setAttribute("aria-label", `Day ${day}`);
+        button.dataset.day = day;
+
+        if (state.done.includes(day)) {
+          button.classList.add("done");
+          button.setAttribute("aria-pressed", "true");
+        } else {
+          button.setAttribute("aria-pressed", "false");
+        }
+
+        if (day === todayIndex) {
+          button.classList.add("today");
+          button.title = "Today";
+        }
+
+        dayGrid.appendChild(button);
+      }
+    }
+
+    function renderMeta() {
+      const start = parseLocalDate(state.start);
+      const end = addDays(start, state.days - 1);
+      const completed = state.done.length;
+      const percent = Math.round((completed / state.days) * 100);
+
+      challengeTitle.textContent = `${state.days}-Day Challenge`;
+      dateRange.textContent = `${formatter.format(start)} start · ${formatter.format(end)} finish`;
+      progressText.textContent = `${completed} / ${state.days}`;
+      percentText.textContent = `${percent}%`;
+      barFill.style.width = `${percent}%`;
+    }
+
+    function render() {
+      startDate.value = state.start;
+      routineDays.value = state.days;
+      goalInput.value = state.goal;
+      renderUsers();
+      renderGrid();
+      renderMeta();
+    }
+
+    function renderUsers() {
+      userSlots.forEach((slotEl, index) => {
+        const input = slotEl.querySelector("input");
+        input.value = userNames[index];
+        slotEl.classList.toggle("active", slotEl.dataset.user === currentUser);
+      });
+    }
+
+    userSwitcher.addEventListener("focusin", (event) => {
+      const slot = event.target.closest(".user-slot");
+      if (slot && slot.dataset.user !== currentUser) switchUser(slot.dataset.user);
+    });
+
+    userSwitcher.addEventListener("click", (event) => {
+      const slot = event.target.closest(".user-slot");
+      if (slot && slot.dataset.user !== currentUser) switchUser(slot.dataset.user);
+    });
+
+    userSwitcher.addEventListener("input", (event) => {
+      const slot = event.target.closest(".user-slot");
+      if (!slot) return;
+
+      const index = USER_SLOTS.indexOf(slot.dataset.user);
+      userNames[index] = event.target.value.trim() || DEFAULT_USER_NAMES[index];
+      saveUserNames();
+    });
+
+    startDate.addEventListener("change", () => {
+      state.start = startDate.value || toDateInputValue(new Date());
+      state.done = [];
+      saveState();
+      render();
+    });
+
+    routineDays.addEventListener("change", () => {
+      state.days = clampDays(routineDays.value);
+      state.done = normalizeDone(state.done, state.days);
+      saveState();
+      render();
+    });
+
+    routineDays.addEventListener("input", () => {
+      const nextDays = clampDays(routineDays.value);
+      if (String(nextDays) !== routineDays.value && routineDays.value !== "") return;
+      state.days = nextDays;
+      state.done = normalizeDone(state.done, state.days);
+      saveState();
+      renderGrid();
+      renderMeta();
+    });
+
+    goalInput.addEventListener("input", () => {
+      state.goal = goalInput.value;
+      saveState();
+    });
+
+    dayGrid.addEventListener("click", (event) => {
+      const button = event.target.closest(".day");
+      if (!button) return;
+
+      const day = Number(button.dataset.day);
+      if (state.done.includes(day)) {
+        state.done = state.done.filter((doneDay) => doneDay !== day);
+      } else {
+        state.done = [...state.done, day].sort((a, b) => a - b);
+      }
+
+      saveState();
+      renderGrid();
+      renderMeta();
+    });
+
+    clearButton.addEventListener("click", () => {
+      state.done = [];
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
